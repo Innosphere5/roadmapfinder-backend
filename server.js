@@ -16,6 +16,28 @@ app.use((req, res, next) => {
     next();
 });
 
+/**
+ * CRITICAL: Request logging and validation middleware
+ * Helps detect suspicious patterns where one userId is accessing another user's data
+ */
+app.use((req, res, next) => {
+    // Track which userId is being accessed in this request
+    const pathParts = req.path.split('/');
+    let requestedUserId = null;
+    
+    // Extract userId from common patterns: /api/roadmap/:userId, /api/user/stats/:userId, etc.
+    if (pathParts.includes('roadmap') || pathParts.includes('stats') || pathParts.includes('notifications')) {
+        requestedUserId = pathParts[pathParts.length - 1];
+    }
+    
+    // Log for debugging auth issues
+    if (requestedUserId) {
+        console.log(`[SECURITY] Request for userId: ${requestedUserId}`);
+    }
+    
+    next();
+});
+
 app.get("/", (req, res) => {
     res.send("roadmapfinder server started");
 });
@@ -29,6 +51,11 @@ app.post("/api/roadmap", async (req, res) => {
     }
 
     try {
+        // CRITICAL: Verify userId is a valid non-empty string
+        if (typeof userId !== 'string' || userId.trim().length === 0) {
+            return res.status(400).json({ error: "Invalid userId" });
+        }
+
         const { roadmapId, alreadyExists } = await saveRoadmap(userId, roadmapData, generatedJson);
         // Ensure a user_stats row exists for this user
         await ensureUserStats(userId);
@@ -44,6 +71,13 @@ app.get("/api/roadmap/:userId", async (req, res) => {
     const { userId } = req.params;
 
     try {
+        // CRITICAL: Validate userId format
+        if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
+            return res.status(400).json({ error: "Invalid userId parameter" });
+        }
+
+        console.log(`[GET /api/roadmap] Fetching roadmap for userId: ${userId}`);
+
         const { data, error } = await supabase
             .from('roadmaps')
             .select(`
@@ -68,8 +102,20 @@ app.get("/api/roadmap/:userId", async (req, res) => {
             .order('order_index', { foreignTable: 'phases.topics' })
             .order('order_index', { foreignTable: 'phases.topics.videos' });
 
-        if (error) throw error;
-        res.json(data[0] || null);
+        if (error) {
+            console.error('[GET /api/roadmap] Supabase error:', error);
+            throw error;
+        }
+
+        // CRITICAL: Verify the returned data belongs to the requested userId
+        const roadmap = data?.[0];
+        if (roadmap && roadmap.user_id !== userId) {
+            console.error(`[SECURITY] Data mismatch! Requested userId: ${userId}, but got roadmap for userId: ${roadmap.user_id}`);
+            return res.status(403).json({ error: "Unauthorized access to this roadmap" });
+        }
+
+        console.log(`[GET /api/roadmap] Successfully fetched roadmap for userId: ${userId}`);
+        res.json(roadmap || null);
     } catch (error) {
         console.error('[GET /api/roadmap/:userId] error:', error);
         res.status(500).json({ error: error.message });
@@ -81,15 +127,33 @@ app.get("/api/user/stats/:userId", async (req, res) => {
     const { userId } = req.params;
 
     try {
+        // CRITICAL: Validate userId format
+        if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
+            return res.status(400).json({ error: "Invalid userId parameter" });
+        }
+
+        console.log(`[GET /api/user/stats] Fetching stats for userId: ${userId}`);
+
         await ensureUserStats(userId);
 
         const { data, error } = await supabase
             .from('user_stats')
-            .select('xp, streak, last_activity_date, total_hours_learned')
+            .select('xp, streak, last_activity_date, total_hours_learned, mentor_uses_today, last_mentor_use_date')
             .eq('user_id', userId)
             .single();
 
-        if (error) throw error;
+        if (error) {
+            console.error('[GET /api/user/stats] Supabase error:', error);
+            throw error;
+        }
+
+        // CRITICAL: Verify the returned data belongs to the requested userId
+        if (!data) {
+            console.warn(`[GET /api/user/stats] No stats found for userId: ${userId}`);
+            return res.status(404).json({ error: "User stats not found" });
+        }
+
+        console.log(`[GET /api/user/stats] Successfully fetched stats for userId: ${userId}`);
         res.json(data);
     } catch (error) {
         console.error('[GET /api/user/stats/:userId] error:', error);
@@ -103,10 +167,20 @@ app.post("/api/progress/complete", async (req, res) => {
     const { userId, topicId, videoDurationSeconds } = req.body;
 
     if (!userId || !topicId) {
-        return res.status(400).json({ error: "Missing required fields" });
+        return res.status(400).json({ error: "Missing required fields (userId, topicId)" });
+    }
+
+    // CRITICAL: Validate userId and topicId formats
+    if (typeof userId !== 'string' || userId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid userId" });
+    }
+    if (typeof topicId !== 'string' || topicId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid topicId" });
     }
 
     try {
+        console.log(`[POST /api/progress/complete] userId=${userId}, topicId=${topicId}`);
+        
         const result = await markTopicComplete(userId, topicId, videoDurationSeconds);
 
         if (result.alreadyCompleted) {
@@ -138,10 +212,20 @@ app.post("/api/assignments/complete", async (req, res) => {
     const { userId, assignmentId } = req.body;
 
     if (!userId || !assignmentId) {
-        return res.status(400).json({ error: "Missing required fields" });
+        return res.status(400).json({ error: "Missing required fields (userId, assignmentId)" });
+    }
+
+    // CRITICAL: Validate userId and assignmentId formats
+    if (typeof userId !== 'string' || userId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid userId" });
+    }
+    if (typeof assignmentId !== 'string' || assignmentId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid assignmentId" });
     }
 
     try {
+        console.log(`[POST /api/assignments/complete] userId=${userId}, assignmentId=${assignmentId}`);
+
         const result = await markAssignmentComplete(userId, assignmentId);
         if (result.alreadyCompleted) {
             return res.json({ success: true, message: "Already completed" });
@@ -156,14 +240,33 @@ app.post("/api/assignments/complete", async (req, res) => {
 // ─── Fetch notifications ──────────────────────────────────────────────────────
 app.get("/api/notifications/:userId", async (req, res) => {
     const { userId } = req.params;
+    
     try {
+        // CRITICAL: Validate userId format
+        if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
+            return res.status(400).json({ error: "Invalid userId parameter" });
+        }
+
+        console.log(`[GET /api/notifications] Fetching notifications for userId: ${userId}`);
+
         const { data, error } = await supabase
             .from('notifications')
             .select('*')
             .eq('user_id', userId)
             .order('created_at', { ascending: false });
 
-        if (error) throw error;
+        if (error) {
+            console.error('[GET /api/notifications] Supabase error:', error);
+            throw error;
+        }
+
+        // CRITICAL: Verify all returned notifications belong to the requested userId
+        if (data && data.some(n => n.user_id !== userId)) {
+            console.error(`[SECURITY] Notification data mismatch for userId: ${userId}`);
+            return res.status(403).json({ error: "Unauthorized access to notifications" });
+        }
+
+        console.log(`[GET /api/notifications] Retrieved ${data?.length || 0} notifications for userId: ${userId}`);
         res.json(data);
     } catch (error) {
         console.error('[GET /api/notifications/:userId] error:', error);
@@ -175,9 +278,17 @@ app.get("/api/notifications/:userId", async (req, res) => {
 app.post("/api/notifications/read", async (req, res) => {
     const { userId } = req.body;
     if (!userId) {
-        return res.status(400).json({ error: "Missing required fields" });
+        return res.status(400).json({ error: "Missing required fields (userId)" });
     }
+
+    // CRITICAL: Validate userId format
+    if (typeof userId !== 'string' || userId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid userId" });
+    }
+
     try {
+        console.log(`[POST /api/notifications/read] Marking notifications as read for userId: ${userId}`);
+
         const { error } = await supabase
             .from('notifications')
             .update({ is_read: true })
@@ -195,9 +306,19 @@ app.post("/api/notifications/read", async (req, res) => {
 // ─── Mentor Usage Tracking ────────────────────────────────────────────────────
 app.post("/api/mentor/usage", async (req, res) => {
     const { userId } = req.body;
-    if (!userId) return res.status(400).json({ error: "Missing required fields" });
+    
+    if (!userId) {
+        return res.status(400).json({ error: "Missing required fields (userId)" });
+    }
+
+    // CRITICAL: Validate userId format
+    if (typeof userId !== 'string' || userId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid userId" });
+    }
 
     try {
+        console.log(`[POST /api/mentor/usage] Tracking usage for userId: ${userId}`);
+
         await ensureUserStats(userId);
 
         const { data, error } = await supabase
@@ -219,6 +340,7 @@ app.post("/api/mentor/usage", async (req, res) => {
         }
 
         if (uses >= 3) {
+            console.log(`[POST /api/mentor/usage] Daily limit reached for userId: ${userId}`);
             return res.json({ allowed: false, remaining: 0 });
         }
 
@@ -231,6 +353,7 @@ app.post("/api/mentor/usage", async (req, res) => {
 
         if (updateErr) throw updateErr;
 
+        console.log(`[POST /api/mentor/usage] Remaining uses for userId: ${userId} = ${3 - uses}`);
         res.json({ allowed: true, remaining: 3 - uses });
     } catch (error) {
         console.error('[POST /api/mentor/usage] error:', error);

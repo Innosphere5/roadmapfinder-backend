@@ -92,37 +92,57 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
 
       if (pError) throw pError;
 
-      // 4. Collect Assignments for this phase
-      const allModuleAssignments = [...(module.assignments || module.projects || [])];
-      const topicsList = module.topics || module.lessons || module.chapters || [];
+      // 4. CRITICAL: Ensure EXACTLY ONE assignment per phase
+      // Priority: 1) Phase-level assignment, 2) First topic-level assignment, 3) Generate default
+      let phaseAssignment = null;
       
-      // Extract assignments nested inside topics
-      for (let j = 0; j < topicsList.length; j++) {
-        const topicData = topicsList[j];
-        if (topicData && topicData.assignments && Array.isArray(topicData.assignments)) {
-          allModuleAssignments.push(...topicData.assignments);
+      // Check for phase-level assignment
+      const phaseAssignments = module.assignments || module.projects || [];
+      if (phaseAssignments.length > 0) {
+        phaseAssignment = phaseAssignments[0]; // Take the first one
+      } else {
+        // Fallback: look for assignments in topics
+        const topicsList = module.topics || module.lessons || module.chapters || [];
+        for (let j = 0; j < topicsList.length; j++) {
+          const topicData = topicsList[j];
+          if (topicData?.assignments?.length > 0) {
+            phaseAssignment = topicData.assignments[0];
+            break;
+          }
         }
       }
+      
+      // If no assignment found, create a default one for this phase
+      if (!phaseAssignment) {
+        phaseAssignment = {
+          title: `${module.title || module.phase || `Phase ${i + 1}`} - Practical Assignment`,
+          problem: `Complete practical exercises covering all topics in ${module.title || module.phase || `Phase ${i + 1}`}. Apply all learned concepts.`,
+          requirements: ['Implement the solution', 'Follow coding best practices', 'Test your code'],
+          expected_output: 'Working code or project submission',
+          level: 'beginner'
+        };
+      }
 
-      // Bulk insert assignments
-      if (allModuleAssignments.length > 0) {
-        const assignmentsToInsert = allModuleAssignments.map((asm, aIdx) => ({
-          phase_id: phase.id,
-          title: asm.title || 'Assignment',
-          problem: asm.problem || asm.description || '',
-          requirements: Array.isArray(asm.requirements) ? asm.requirements : [asm.requirements || ''],
-          expected_output: asm.expected_output || '',
-          level: asm.level || 'beginner',
-          order_index: aIdx
-        }));
+      // Insert exactly ONE assignment per phase
+      console.log(`[roadmapService] Inserting assignment for phase ${i + 1}: "${phaseAssignment.title}"`);
+      const { error: asError } = await supabase.from('assignments').insert({
+        phase_id: phase.id,
+        title: phaseAssignment.title || `${module.title || module.phase || `Phase ${i + 1}`} Assignment`,
+        problem: phaseAssignment.problem || phaseAssignment.description || '',
+        requirements: Array.isArray(phaseAssignment.requirements) 
+          ? phaseAssignment.requirements 
+          : [phaseAssignment.requirements || 'Complete the assignment'],
+        expected_output: phaseAssignment.expected_output || 'Submission of completed work',
+        level: phaseAssignment.level || 'beginner',
+        order_index: 0
+      });
 
-        const { error: asError } = await supabase.from('assignments').insert(assignmentsToInsert);
-        if (asError) {
-          console.error(`[roadmapService] Error inserting assignments for phase ${phase.id}:`, asError.message);
-        }
+      if (asError) {
+        console.error(`[roadmapService] Error inserting assignment for phase ${phase.id}:`, asError.message);
       }
 
       // 5. Bulk insert topics
+      const topicsList = module.topics || module.lessons || module.chapters || [];
       if (topicsList.length > 0) {
         const topicsToInsert = topicsList.map((topicData, j) => {
           const topicTitle = typeof topicData === 'string' ? topicData : (topicData.title || topicData.name || `Topic ${j + 1}`);

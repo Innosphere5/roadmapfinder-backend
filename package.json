@@ -15,6 +15,15 @@
     "@supabase/supabase-js": "^2.105.3",
     "cors": "^2.8.6",
     "dotenv": "^17.4.2",
-    "express": "^5.2.1"
-  }
+    "express": "^5.2.1",
+    "sharp": "^0.34.5"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Innosphere5/roadmapfinder-backend.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Innosphere5/roadmapfinder-backend/issues"
+  },
+  "homepage": "https://github.com/Innosphere5/roadmapfinder-backend#readme"
 }
