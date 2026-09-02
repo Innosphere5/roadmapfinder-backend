@@ -1,18 +1,194 @@
 const { supabase } = require('./supabase');
+const { generateRoadmapOnBackend } = require('./services/aiService');
+
+/**
+ * Resolves topic to standard category key.
+ */
+function resolveCategoryKey(topic) {
+  const norm = (topic || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+  if (norm.includes('genai') || norm.includes('generativeai') || norm.includes('ai') || norm.includes('machinelearning') || norm.includes('llm') || norm.includes('prompt')) {
+    return 'genai';
+  }
+  if (norm.includes('frontend') || norm.includes('react') || norm.includes('vue') || norm.includes('angular') || norm.includes('tailwind') || norm.includes('nextjs')) {
+    return 'frontend';
+  }
+  if (norm.includes('backend') || norm.includes('node') || norm.includes('express') || norm.includes('python') || norm.includes('java') || norm.includes('golang') || norm.includes('database') || norm.includes('sql') || norm.includes('mongodb')) {
+    return 'backend';
+  }
+  if (norm.includes('systemdesign') || norm.includes('system') || norm.includes('architecture') || norm.includes('microservices') || norm.includes('scalability')) {
+    return 'systemdesign';
+  }
+  if (norm.includes('dsa') || norm.includes('datastructure') || norm.includes('algorithm') || norm.includes('leetcode')) {
+    return 'dsa';
+  }
+  if (norm.includes('fullstack') || norm.includes('web') || norm.includes('software')) {
+    return 'fullstack';
+  }
+  return 'fullstack';
+}
+
+/**
+ * Category-scoped default video fallback map (NO generic fallback links).
+ */
+const CATEGORY_DEFAULT_VIDEOS = {
+  genai: 'https://youtu.be/d4yCWBGFCEs',       // Transformer Architecture / Gen AI
+  frontend: 'https://youtu.be/CgkZ7MvWUAA',     // React & Modern Frontend
+  backend: 'https://youtu.be/KOutPbKc9UM',      // Node & Express Backend
+  systemdesign: 'https://youtu.be/8telu1SoCKM', // System Design Primer
+  dsa: 'https://youtu.be/XpYC980Ft1U',          // Data Structures & Algorithms
+  fullstack: 'https://youtu.be/y2kg3MOk1sY',    // Fullstack Web Foundations
+};
+
+/**
+ * DB-First Roadmap Template Caching:
+ * Looks up existing roadmap template in Supabase DB by (category, level, language).
+ * Priority 1: Check `roadmap_templates` table.
+ * Priority 2: Reconstruct JSON template from existing completed roadmaps in `roadmaps` DB table.
+ * If cache HIT: returns DB template immediately (<15ms, 0 AI calls).
+ * If cache MISS: calls AI generation pipeline, persists into Supabase DB, and returns.
+ */
+const MINIMUM_MODULES = {
+  fullstack: 8,
+  frontend: 5,
+  backend: 6,
+  systemdesign: 6,
+  dsa: 6,
+  genai: 6,
+  generic: 4,
+};
+
+async function getOrCreateRoadmapJson(roadmapData) {
+  const category = resolveCategoryKey(roadmapData.topic);
+  const level = (roadmapData.level || 'beginner').toLowerCase();
+  const language = (roadmapData.language || 'English').toLowerCase();
+  const minReq = MINIMUM_MODULES[category] || 4;
+
+  try {
+    // ── Layer 1: Check Supabase roadmap_templates table ───────────────────────
+    const { data: cachedTemplates, error: cacheErr } = await supabase
+      .from('roadmap_templates')
+      .select('roadmap_json')
+      .eq('category', category)
+      .eq('level', level)
+      .eq('language', language)
+      .limit(1);
+
+    if (cachedTemplates && cachedTemplates.length > 0 && cachedTemplates[0].roadmap_json) {
+      const cachedJson = cachedTemplates[0].roadmap_json;
+      const mods = cachedJson.modules || cachedJson.phases || [];
+      if (mods.length >= minReq) {
+        console.log(`[roadmapService] ⚡ Supabase DB Template HIT (Layer 1)! Category: "${category}", Level: "${level}" (${mods.length} modules)`);
+        return cachedJson;
+      }
+      console.warn(`[roadmapService] ⚠️ Stale/Truncated DB Template HIT (${mods.length}/${minReq} modules) for category "${category}". Bypassing cache...`);
+    }
+
+    // ── Layer 2: Fallback lookup in existing Supabase roadmaps DB table ───────
+    const { data: dbRoadmaps } = await supabase
+      .from('roadmaps')
+      .select(`
+        id, skill, level, language,
+        phases (
+          title, order_index, description,
+          assignments ( title, problem, requirements, expected_output, level ),
+          topics (
+            title, estimated_time,
+            videos ( title, youtube_id )
+          )
+        )
+      `)
+      .eq('level', level)
+      .limit(20);
+
+    if (dbRoadmaps && dbRoadmaps.length > 0) {
+      // Find roadmap matching category
+      const matchedDbRoadmap = dbRoadmaps.find(r => resolveCategoryKey(r.skill) === category);
+      if (matchedDbRoadmap && Array.isArray(matchedDbRoadmap.phases) && matchedDbRoadmap.phases.length > 0) {
+        const sortedPhases = [...matchedDbRoadmap.phases].sort((a, b) => (a.order_index || 0) - (b.order_index || 0));
+        if (sortedPhases.length >= minReq) {
+          console.log(`[roadmapService] ⚡ Supabase DB Template HIT (Layer 2 - roadmaps DB table)! Category: "${category}" (${sortedPhases.length} phases)`);
+          
+          // Reconstruct valid roadmap JSON structure
+          const modules = sortedPhases.map((p, idx) => ({
+            id: idx + 1,
+            title: p.title,
+            description: p.description || '',
+            duration: '2 Weeks',
+            topics: (p.topics || []).map(t => {
+              const videoObj = t.videos?.[0];
+              const youtubeId = videoObj?.youtube_id || 'd4yCWBGFCEs';
+              return {
+                title: t.title,
+                description: `Comprehensive guide covering ${t.title}.`,
+                difficulty: level,
+                estimated_time: t.estimated_time || '2 hours',
+                outcome: `Mastery in ${t.title}`,
+                resources: [{
+                  name: videoObj?.title || t.title,
+                  url: `https://youtu.be/${youtubeId}`,
+                  type: 'video'
+                }]
+              };
+            }),
+            assignments: (p.assignments || []).map(a => ({
+              id: idx + 1,
+              title: a.title,
+              problem: a.problem,
+              requirements: a.requirements || [],
+              expected_output: a.expected_output,
+              level: a.level || level
+            }))
+          }));
+
+          const templateJson = {
+            title: `Comprehensive ${roadmapData.topic || category} Roadmap`,
+            description: `Learning path for ${roadmapData.topic || category}`,
+            estimatedDuration: '12 Weeks',
+            level,
+            goal: roadmapData.goal || 'job',
+            modules
+          };
+
+          return templateJson;
+        }
+        console.warn(`[roadmapService] ⚠️ Stale DB Roadmap (${sortedPhases.length}/${minReq} phases). Bypassing Layer 2 cache...`);
+      }
+    }
+
+    // ── Layer 3: DB Cache MISS — Generate via AI ─────────────────────────────
+    console.log(`[roadmapService] 🤖 DB Template MISS for category: "${category}". Generating via AI pipeline...`);
+    const generatedJson = await generateRoadmapOnBackend(roadmapData);
+
+    // Persist into roadmap_templates if table exists
+    if (generatedJson && Array.isArray(generatedJson.modules) && generatedJson.modules.length > 0) {
+      await supabase
+        .from('roadmap_templates')
+        .upsert({
+          category,
+          skill: roadmapData.topic || category,
+          level,
+          language,
+          roadmap_json: generatedJson,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'category,level,language' })
+        .catch(() => {}); // Silent ignore if table not created yet
+    }
+
+    return generatedJson;
+  } catch (err) {
+    console.error('[roadmapService] Error in getOrCreateRoadmapJson:', err.message);
+    return await generateRoadmapOnBackend(roadmapData);
+  }
+}
 
 /**
  * Saves a generated roadmap to Supabase using the new schema.
  * Returns { roadmapId, alreadyExists } — alreadyExists=true when a matching
- * active roadmap was found in the DB (AI call + DB write were skipped).
- *
- * @param {string} userId      - Clerk User ID
- * @param {Object} roadmapData - Metadata from onboarding (topic/skill, level, goal)
- * @param {Object} generatedJson - The JSON object from Groq (ignored when dedup hits)
+ * active roadmap was found in the DB.
  */
 async function saveRoadmap(userId, roadmapData, generatedJson) {
   try {
     // ── 0. Deduplication guard ────────────────────────────────────────────────
-    // If ANY roadmap exists for this user, we block generation (1 roadmap per user).
     const { data: anyRoadmap } = await supabase
       .from('roadmaps')
       .select('id')
@@ -26,8 +202,8 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
       return { roadmapId: anyRoadmap[0].id, alreadyExists: true, limitReached: true };
     }
 
-    // 1. Ensure user exists in our users table
-    const { data: existingUser, error: checkError } = await supabase
+    // 1. Ensure user exists in users table
+    const { data: existingUser } = await supabase
       .from('users')
       .select('id')
       .eq('id', userId)
@@ -41,16 +217,12 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
       });
 
       if (userError) {
-          console.error('Supabase RLS or Permission Error:', userError);
-          // If RLS blocks us, we provide a clearer hint
-          if (userError.code === '42501') {
-              console.error('HINT: Use the SERVICE_ROLE_KEY in your backend .env to bypass RLS.');
-          }
+          console.error('Supabase user upsert error:', userError);
           throw new Error(`User synchronization failed: ${userError.message}`);
       }
     }
 
-    // 1.5. Deactivate previous roadmaps so the new one becomes the sole active one
+    // 1.5. Deactivate previous roadmaps
     await supabase
       .from('roadmaps')
       .update({ is_active: false })
@@ -58,6 +230,7 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
       .eq('is_active', true);
 
     // 2. Create Roadmap
+    const category = resolveCategoryKey(roadmapData.topic);
     const { data: roadmap, error: rError } = await supabase
       .from('roadmaps')
       .insert({
@@ -72,7 +245,7 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
 
     if (rError) throw rError;
 
-    // 3. Create Phases and Topics
+    // 3. Create Phases, Assignments, Topics & Videos
     const phasesData = generatedJson.modules || generatedJson.phases || [];
     console.log(`[roadmapService] Saving ${phasesData.length} phases for roadmap ${roadmap.id}...`);
 
@@ -92,16 +265,12 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
 
       if (pError) throw pError;
 
-      // 4. CRITICAL: Ensure EXACTLY ONE assignment per phase
-      // Priority: 1) Phase-level assignment, 2) First topic-level assignment, 3) Generate default
+      // 4. Ensure EXACTLY ONE assignment per phase
       let phaseAssignment = null;
-      
-      // Check for phase-level assignment
       const phaseAssignments = module.assignments || module.projects || [];
       if (phaseAssignments.length > 0) {
-        phaseAssignment = phaseAssignments[0]; // Take the first one
+        phaseAssignment = phaseAssignments[0];
       } else {
-        // Fallback: look for assignments in topics
         const topicsList = module.topics || module.lessons || module.chapters || [];
         for (let j = 0; j < topicsList.length; j++) {
           const topicData = topicsList[j];
@@ -112,7 +281,6 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
         }
       }
       
-      // If no assignment found, create a default one for this phase
       if (!phaseAssignment) {
         phaseAssignment = {
           title: `${module.title || module.phase || `Phase ${i + 1}`} - Practical Assignment`,
@@ -123,8 +291,6 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
         };
       }
 
-      // Insert exactly ONE assignment per phase
-      console.log(`[roadmapService] Inserting assignment for phase ${i + 1}: "${phaseAssignment.title}"`);
       const { error: asError } = await supabase.from('assignments').insert({
         phase_id: phase.id,
         title: phaseAssignment.title || `${module.title || module.phase || `Phase ${i + 1}`} Assignment`,
@@ -163,31 +329,50 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
 
         if (tError) throw tError;
 
-        // 6. Bulk insert videos for all topics in this phase
+        // 6. Bulk insert videos for all topics in this phase (STRICT Category Matching)
         const videosToInsert = [];
+        const defaultCategoryVideo = CATEGORY_DEFAULT_VIDEOS[category] || CATEGORY_DEFAULT_VIDEOS.fullstack;
         
         for (let j = 0; j < topicsList.length; j++) {
           const topicData = topicsList[j];
           const topicTitle = typeof topicData === 'string' ? topicData : (topicData.title || topicData.name || `Topic ${j + 1}`);
           
-          // Match input topic to the newly saved DB topic (by title and order_index)
           const savedTopic = savedTopics.find(st => st.order_index === j && st.title === topicTitle);
           if (!savedTopic) continue;
 
-          const resources = topicData.resources || module.resources || topicData.links || module.links || [];
-          if (resources.length > 0) {
-            const videos = resources
-              .filter(r => r && (r.type === 'video' || (r.url && (r.url.includes('youtube.com') || r.url.includes('youtu.be')))))
-              .map((res, vIdx) => {
-                  const youtubeId = extractYoutubeId(res.url);
-                  return {
-                      topic_id: savedTopic.id,
-                      title: res.name || topicTitle,
-                      youtube_id: youtubeId || 'dQw4w9WgXcQ', // fallback
-                      order_index: vIdx,
-                      duration: '0:00'
-                  };
-              });
+          let resources = topicData.resources || module.resources || topicData.links || module.links || [];
+          
+          if (resources.length === 0) {
+            const directUrl =
+              topicData.url ||
+              topicData.link ||
+              topicData.youtubeUrl ||
+              topicData.youtube_url ||
+              (topicData.youtubeId ? `https://youtu.be/${topicData.youtubeId}` : null) ||
+              (topicData.youtube_id ? `https://youtu.be/${topicData.youtube_id}` : null);
+
+            if (directUrl) {
+              resources = [{ name: topicTitle, url: directUrl, type: 'video' }];
+            } else {
+              // Guaranteed category-specific video fallback
+              resources = [{ name: topicTitle, url: defaultCategoryVideo, type: 'video' }];
+            }
+          }
+
+          const videos = resources
+            .map((res, vIdx) => {
+                const url = res.url || res.link || (typeof res === 'string' ? res : defaultCategoryVideo);
+                const youtubeId = extractYoutubeId(url) || extractYoutubeId(defaultCategoryVideo) || 'd4yCWBGFCEs';
+                return {
+                    topic_id: savedTopic.id,
+                    title: res.name || topicTitle,
+                    youtube_id: youtubeId,
+                    order_index: vIdx,
+                    duration: topicData.estimated_time || '20 min'
+                };
+            });
+
+          if (videos.length > 0) {
             videosToInsert.push(...videos);
           }
         }
@@ -208,9 +393,10 @@ async function saveRoadmap(userId, roadmapData, generatedJson) {
 }
 
 function extractYoutubeId(url) {
+  if (!url || typeof url !== 'string') return null;
   const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|\&v=)([^#\&\?]*).*/;
   const match = url.match(regExp);
   return (match && match[2].length === 11) ? match[2] : null;
 }
 
-module.exports = { saveRoadmap };
+module.exports = { saveRoadmap, getOrCreateRoadmapJson };

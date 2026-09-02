@@ -1,8 +1,11 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
-const { saveRoadmap } = require('./roadmapService');
+const { saveRoadmap, getOrCreateRoadmapJson } = require('./roadmapService');
 const { supabase } = require('./supabase');
 const { markTopicComplete, ensureUserStats, markAssignmentComplete } = require('./progressService');
+const { generateRoadmapOnBackend } = require('./services/aiService');
+const { getOrCreateTopicQuiz } = require('./quizBackendService');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -42,26 +45,76 @@ app.get("/", (req, res) => {
     res.send("roadmapfinder server started");
 });
 
-// ─── Save a generated roadmap ─────────────────────────────────────────────────
+// ─── Save / Generate a roadmap ─────────────────────────────────────────────────
 app.post("/api/roadmap", async (req, res) => {
-    const { userId, roadmapData, generatedJson } = req.body;
+    let { userId, roadmapData, generatedJson } = req.body;
 
-    if (!userId || !roadmapData || !generatedJson) {
-        return res.status(400).json({ error: "Missing required fields" });
+    if (!userId || !roadmapData) {
+        return res.status(400).json({ error: "Missing required fields: userId and roadmapData" });
     }
 
+    // Normalize roadmapData fields
+    roadmapData = {
+        topic: roadmapData?.topic || roadmapData?.skill || 'Fullstack Development',
+        subTopic: roadmapData?.subTopic || '',
+        level: roadmapData?.level || 'beginner',
+        goal: roadmapData?.goal || 'job',
+        commitment: roadmapData?.commitment || '1to2',
+        language: roadmapData?.language || 'English',
+    };
+
     try {
-        // CRITICAL: Verify userId is a valid non-empty string
         if (typeof userId !== 'string' || userId.trim().length === 0) {
             return res.status(400).json({ error: "Invalid userId" });
         }
 
+        // DB-First Roadmap Lookup: Check Supabase DB for cached roadmap template first
+        if (!generatedJson) {
+            console.log(`[POST /api/roadmap] Resolving roadmap for user ${userId} (DB Template Check)...`);
+            generatedJson = await getOrCreateRoadmapJson(roadmapData);
+        }
+
         const { roadmapId, alreadyExists } = await saveRoadmap(userId, roadmapData, generatedJson);
-        // Ensure a user_stats row exists for this user
         await ensureUserStats(userId);
-        res.json({ success: true, roadmapId, alreadyExists });
+
+        // Fetch freshly created roadmap to return directly to client
+        const { data: createdRoadmap } = await supabase
+            .from('roadmaps')
+            .select(`
+                *,
+                phases (
+                    *,
+                    assignments (
+                        *,
+                        user_assignments (*)
+                    ),
+                    topics (
+                        *,
+                        videos (*),
+                        user_progress (*)
+                    )
+                )
+            `)
+            .eq('id', roadmapId)
+            .single();
+
+        res.json({ success: true, roadmapId, alreadyExists, roadmap: createdRoadmap || generatedJson });
     } catch (error) {
         console.error('[POST /api/roadmap] error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+// ─── Fetch / Generate Topic Knowledge Check Quiz ──────────────────────────────
+app.post('/api/quiz/generate', async (req, res) => {
+    const { topicId, topicTitle, topicDescription } = req.body || {};
+
+    try {
+        console.log(`[POST /api/quiz/generate] Fetching/Generating quiz for topicId: ${topicId || 'N/A'}, title: "${topicTitle}"`);
+        const quiz = await getOrCreateTopicQuiz(topicId, topicTitle, topicDescription);
+        res.json({ success: true, quiz });
+    } catch (error) {
+        console.error('[POST /api/quiz/generate] error:', error);
         res.status(500).json({ error: error.message });
     }
 });
@@ -327,12 +380,22 @@ app.post("/api/mentor/usage", async (req, res) => {
             .eq('user_id', userId)
             .single();
 
-        if (error) throw error;
+        if (error) {
+            // Postgres 42703: undefined_column
+            if (error.code === '42703' || error.message?.includes('does not exist')) {
+                console.warn(
+                    `[POST /api/mentor/usage] Column mentor_uses_today does not exist on user_stats. ` +
+                    `Please execute backend/supabase_migration_4.sql in Supabase SQL Editor. Allowing access.`
+                );
+                return res.json({ allowed: true, remaining: 3, unmigrated: true });
+            }
+            throw error;
+        }
 
         // Use local YYYY-MM-DD for checking daily limit reset
         const todayStr = new Date().toISOString().split('T')[0];
-        let uses = data.mentor_uses_today || 0;
-        let lastDate = data.last_mentor_use_date;
+        let uses = data?.mentor_uses_today || 0;
+        let lastDate = data?.last_mentor_use_date;
 
         if (lastDate !== todayStr) {
             uses = 0;
@@ -351,7 +414,13 @@ app.post("/api/mentor/usage", async (req, res) => {
             .update({ mentor_uses_today: uses, last_mentor_use_date: todayStr })
             .eq('user_id', userId);
 
-        if (updateErr) throw updateErr;
+        if (updateErr) {
+            if (updateErr.code === '42703' || updateErr.message?.includes('does not exist')) {
+                console.warn(`[POST /api/mentor/usage] Cannot update mentor_uses_today (migration missing). Allowing request.`);
+                return res.json({ allowed: true, remaining: 3 - uses, unmigrated: true });
+            }
+            throw updateErr;
+        }
 
         console.log(`[POST /api/mentor/usage] Remaining uses for userId: ${userId} = ${3 - uses}`);
         res.json({ allowed: true, remaining: 3 - uses });
