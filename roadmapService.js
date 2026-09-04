@@ -1,5 +1,5 @@
 const { supabase } = require('./supabase');
-const { generateRoadmapOnBackend } = require('./services/aiService');
+const { generateRoadmapOnBackend, enforceCuratedUrls } = require('./services/aiService');
 
 /**
  * Resolves topic to standard category key.
@@ -78,7 +78,7 @@ async function getOrCreateRoadmapJson(roadmapData) {
       const mods = cachedJson.modules || cachedJson.phases || [];
       if (mods.length >= minReq) {
         console.log(`[roadmapService] ⚡ Supabase DB Template HIT (Layer 1)! Category: "${category}", Level: "${level}" (${mods.length} modules)`);
-        return cachedJson;
+        return enforceCuratedUrls(cachedJson, roadmapData);
       }
       console.warn(`[roadmapService] ⚠️ Stale/Truncated DB Template HIT (${mods.length}/${minReq} modules) for category "${category}". Bypassing cache...`);
     }
@@ -108,6 +108,9 @@ async function getOrCreateRoadmapJson(roadmapData) {
         if (sortedPhases.length >= minReq) {
           console.log(`[roadmapService] ⚡ Supabase DB Template HIT (Layer 2 - roadmaps DB table)! Category: "${category}" (${sortedPhases.length} phases)`);
           
+          const defaultCategoryVideo = CATEGORY_DEFAULT_VIDEOS[category] || CATEGORY_DEFAULT_VIDEOS.fullstack;
+          const defaultId = extractYoutubeId(defaultCategoryVideo) || 'XpYC980Ft1U';
+
           // Reconstruct valid roadmap JSON structure
           const modules = sortedPhases.map((p, idx) => ({
             id: idx + 1,
@@ -116,7 +119,7 @@ async function getOrCreateRoadmapJson(roadmapData) {
             duration: '2 Weeks',
             topics: (p.topics || []).map(t => {
               const videoObj = t.videos?.[0];
-              const youtubeId = videoObj?.youtube_id || 'd4yCWBGFCEs';
+              const youtubeId = videoObj?.youtube_id || defaultId;
               return {
                 title: t.title,
                 description: `Comprehensive guide covering ${t.title}.`,
@@ -149,7 +152,7 @@ async function getOrCreateRoadmapJson(roadmapData) {
             modules
           };
 
-          return templateJson;
+          return enforceCuratedUrls(templateJson, roadmapData);
         }
         console.warn(`[roadmapService] ⚠️ Stale DB Roadmap (${sortedPhases.length}/${minReq} phases). Bypassing Layer 2 cache...`);
       }

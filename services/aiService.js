@@ -395,135 +395,135 @@ PHASE 6 (Real-World System Design Case Studies):
 PHASE 1 (Algorithmic Foundations & Complexity):
 - Big O Notation & Time Complexity: https://youtu.be/XpYC980Ft1U
 - Recursion & Call Stack: https://youtu.be/hpsdorIGDv4
-- Bit Manipulation Basics: https://youtu.be/lfmg-EJ8gm4?si=dKoJs3-HgrqHPRQu
+- Bit Manipulation Basics: https://youtu.be/5rtVTYAk0V8
 
 PHASE 2 (Linear Data Structures):
-- Arrays, Strings & Memory: https://youtu.be/y2kg3MOk1sY?si=G6xYHexzkySY2r0q
-- Linked Lists Deep Dive: https://youtu.be/HGTJBPNC-Gw?si=Po-CSto-b9rbtEal
-- Stacks & Monotonic Queues: https://youtu.be/mAFoROnOfHs?si=30dY06gDl4RbdA6A
-- Hash Maps & Collision Resolution: https://youtu.be/c2M-rlkkT5o?si=Kk30DWeW_whdVTtb
+- Arrays, Strings & Memory: https://youtu.be/37E9ckMDdTk
+- Linked Lists Deep Dive: https://youtu.be/Nq7ok-OyEpg
+- Stacks & Monotonic Queues: https://youtu.be/c16zuhk30gU
+- Hash Maps & Collision Resolution: https://youtu.be/KEs5UyBJ39g
 
 PHASE 3 (Trees, Heaps & Graphs):
-- Binary Trees & BST Operations: https://youtu.be/CgkZ7MvWUAA?si=vHOLxymEd0V72bod
-- Binary Heaps & Priority Queues: https://youtu.be/MZbwu3-uz3Y?si=98_hNNvK-tPGKdDh
-- Graphs: BFS, DFS & Cycles: https://youtu.be/ZchBYjHFCC4?si=Ujdp5u6M3yggoLb4
+- Binary Trees & BST Operations: https://youtu.be/_ANrF3FJm7I
+- Binary Heaps & Priority Queues: https://youtu.be/HqPJF2L5h9U
+- Graphs: BFS, DFS & Cycles: https://youtu.be/M3_pLsDdeuU
 
 PHASE 4 (Fundamental Algorithmic Techniques):
-- Sliding Window & Two Pointers: https://youtu.be/ft30zcMlFao?si=ibwPwuE94HQf023R
-- Binary Search & Search Space Reduction: https://youtu.be/KOutPbKc9UM?si=AwO4NSm3fsbNBkkZ
-- Sorting: QuickSort & MergeSort: https://youtu.be/5OdVJbNCSso?si=wC4QzdUcWbPZplSQ
+- Sliding Window & Two Pointers: https://youtu.be/9kdHxplyl5w
+- Binary Search & Search Space Reduction: https://youtu.be/13ocmMg30cY
+- Sorting: QuickSort & MergeSort: https://youtu.be/HGk_ypEuSKE
 
 PHASE 5 (Advanced Algorithmic Patterns):
-- Dynamic Programming Patterns: https://youtu.be/8telu1SoCKM?si=lGSg_JK9SqYAwTRH
-- Greedy Algorithms & Proofs: https://youtu.be/sWbUDq4S6Y8?si=iLzPS5Nc9qy5sfX3
-- Backtracking & Combinatorial Search: https://youtu.be/RqTEHSBrYFw?si=fVT-vMXODGdb9F9l
-- Dijkstra, Bellman-Ford & Topological Sort: https://youtu.be/d6WC5n9G_sM?si=Q2O2eKI-2Hr0Y7Yd
+- Dynamic Programming Patterns: https://youtu.be/FfXoiwnnMFw
+- Greedy Algorithms & Proofs: https://youtu.be/1mO0m4c8N_k
+- Backtracking & Combinatorial Search: https://youtu.be/Zq4UpTE0gVs
+- Dijkstra, Bellman-Ford & Topological Sort: https://youtu.be/V6H1qAeB-l4
 
 PHASE 6 (Interview Mastery & Coding Patterns):
-- Essential LeetCode Patterns: https://youtu.be/B8i49C8fC3E?si=CJTEVOr4l0eMZZ2M
-- Problem Solving Strategies: https://youtu.be/NQOAQP0mow0?si=doHKGqMC7t6zyGr6
-- Optimizing Complexity: https://youtu.be/zG3hNL08Dro?si=vsic2IdLoKq_zDvK
+- Essential LeetCode Patterns: https://youtu.be/DJ4v4684hjY
+- Problem Solving Strategies: https://youtu.be/0K_eZGS5NsU
+- Optimizing Complexity: https://youtu.be/7Vj2_9F-v-U
 `,
     hi: `
 PHASE 1 (Algorithmic Foundations & Complexity):
 - Time & Space Complexity: https://youtu.be/XpYC980Ft1U
 - Big-O Notation & Recurrence: https://youtu.be/hpsdorIGDv4
-- Bit Manipulation: https://youtu.be/sscX432bMZo
-- Recursion Fundamentals: https://youtu.be/_TjtAyMkiTI
+- Bit Manipulation: https://youtu.be/Pyqthl_W6dc
+- Recursion Fundamentals: https://youtu.be/hpsdorIGDv4
 
 PHASE 2 (Linear Data Structures):
-- Arrays & Strings: https://youtu.be/RY32wSQDekE
-- Linked Lists (Singly & Doubly): https://youtu.be/iVCzmDwIQpA
-- Stacks & Queues: https://youtu.be/ksD9g8cT8lI
-- Hash Tables & Hashing: https://youtu.be/Ez8F0nW6S-w
+- Arrays & Strings: https://youtu.be/8hly31xKLI0
+- Linked Lists (Singly & Doubly): https://youtu.be/70tx7KcMROc
+- Stacks & Queues: https://youtu.be/_6COl6V6m_g
+- Hash Tables & Hashing: https://youtu.be/7m3v5bV3mD0
 
 PHASE 3 (Trees, Heaps & Graphs):
-- Binary Trees & BSTs: https://youtu.be/_9mTJ84uL1Q
-- Heaps & Priority Queues: https://youtu.be/FxgM9k1rg0Q
-- Graph Traversal (BFS & DFS): https://youtu.be/IdlF1zsUN3M
-- Tries & Prefix Trees: https://youtu.be/NZU8U_5HOlQ
+- Binary Trees & BSTs: https://youtu.be/5NiXlPrLslg
+- Heaps & Priority Queues: https://youtu.be/NKJnHewiG4M
+- Graph Traversal (BFS & DFS): https://youtu.be/EaK69sCt0nk
+- Tries & Prefix Trees: https://youtu.be/Y6dOuGj6Zg8
 
 PHASE 4 (Fundamental Algorithmic Techniques):
-- Two Pointers & Sliding Window: https://youtu.be/kvP6hDXWy88
-- Binary Search & Variations: https://youtu.be/7fjOw8ApZ1I
-- Sorting Algorithms (MergeSort, QuickSort): https://youtu.be/8k-kK3tsJFY
+- Two Pointers & Sliding Window: https://youtu.be/9kdHxplyl5w
+- Binary Search & Variations: https://youtu.be/YZEh2yvYcns
+- Sorting Algorithms (MergeSort, QuickSort): https://youtu.be/HGk_ypEuSKE
 
 PHASE 5 (Advanced Algorithmic Patterns):
-- Dynamic Programming (1D & 2D): https://youtu.be/lFeYU31TnQ8
-- Greedy Algorithms: https://youtu.be/YuB3OuF3MUE
-- Backtracking (N-Queens, Subsets): https://youtu.be/e01GGTKmtpc
-- Dijkstra & Graph Shortest Path: https://youtu.be/exmSJpJvIPs
+- Dynamic Programming (1D & 2D): https://youtu.be/FfXoiwnnMFw
+- Greedy Algorithms: https://youtu.be/1mO0m4c8N_k
+- Backtracking (N-Queens, Subsets): https://youtu.be/Zq4UpTE0gVs
+- Dijkstra & Graph Shortest Path: https://youtu.be/V6H1qAeB-l4
 
 PHASE 6 (Interview Mastery & Coding Patterns):
-- Top 15 LeetCode Patterns: https://youtu.be/XuSQU5Grv1g
-- Mock Interview Problem Solving: https://youtu.be/Uf6PXnagtsg
-- Space & Time Optimization: https://youtu.be/NQOAQP0mow0
+- Top 15 LeetCode Patterns: https://youtu.be/DJ4v4684hjY
+- Mock Interview Problem Solving: https://youtu.be/0K_eZGS5NsU
+- Space & Time Optimization: https://youtu.be/7Vj2_9F-v-U
 `
   },
   genai: {
     en: `
 PHASE 1 (Foundations of AI & LLMs):
-- Python for Artificial Intelligence: https://youtu.be/lfmg-EJ8gm4?si=dKoJs3-HgrqHPRQu
-- Math for Machine Learning: https://youtu.be/y2kg3MOk1sY?si=G6xYHexzkySY2r0q
-- Neural Networks & Backpropagation: https://youtu.be/HGTJBPNC-Gw?si=Po-CSto-b9rbtEal
-- Transformer Architecture Explained: https://youtu.be/d4yCWBGFCEs?si=Kh-gxlsDZT9S5J2C
+- Python for Artificial Intelligence: https://youtu.be/m67-bOpOoPU
+- Math for Machine Learning: https://youtu.be/KNAWp2S3w94
+- Neural Networks & Backpropagation: https://youtu.be/aircAruvnKk
+- Transformer Architecture Explained: https://youtu.be/d4yCWBGFCEs
 
 PHASE 2 (Prompt Engineering & Model APIs):
-- Prompt Engineering Course: https://youtu.be/vwncYfhxbR0
-- Integrating OpenAI / Gemini / Groq APIs: https://youtu.be/KOutPbKc9UM?si=AwO4NSm3fsbNBkkZ
-- Structured JSON & Tool Calling: https://youtu.be/c2M-rlkkT5o?si=Kk30DWeW_whdVTtb
+- Prompt Engineering Course: https://youtu.be/_ZvnD73u40o
+- Integrating OpenAI / Gemini / Groq APIs: https://youtu.be/4tG_v66mQ3s
+- Structured JSON & Tool Calling: https://youtu.be/0p_r64tJcQ0
 
 PHASE 3 (Embeddings, Vector Databases & RAG):
-- Text Embeddings & Vector Search: https://youtu.be/5OdVJbNCSso?si=wC4QzdUcWbPZplSQ
-- Vector Databases (Pinecone & Chroma): https://youtu.be/XCsS_NVAa1g?si=SroCvcxUmbY4yNJj
-- Complete RAG System Tutorial: https://youtu.be/8telu1SoCKM?si=lGSg_JK9SqYAwTRH
+- Text Embeddings & Vector Search: https://youtu.be/yjYzWe9754U
+- Vector Databases (Pinecone & Chroma): https://youtu.be/klTvEwg3oJ4
+- Complete RAG System Tutorial: https://youtu.be/tcqEUSFnJTE
 
 PHASE 4 (Orchestration Frameworks & AI Agents):
-- LangChain & LlamaIndex Crash Course: https://youtu.be/sWbUDq4S6Y8?si=iLzPS5Nc9qy5sfX3
-- Building Autonomous AI Agents: https://youtu.be/RqTEHSBrYFw?si=fVT-vMXODGdb9F9l
-- Multi-Agent Orchestration: https://youtu.be/d6WC5n9G_sM?si=Q2O2eKI-2Hr0Y7Yd
+- LangChain & LlamaIndex Crash Course: https://youtu.be/AywZ3TIZh8g
+- Building Autonomous AI Agents: https://youtu.be/F8NKVhkZZWI
+- Multi-Agent Orchestration: https://youtu.be/b3V--6O750U
 
 PHASE 5 (Fine-Tuning & Local LLM Deployment):
-- Open Source Models (Llama 3 & Gemma): https://youtu.be/B8i49C8fC3E?si=CJTEVOr4l0eMZZ2M
-- Fine-Tuning with LoRA / QLoRA: https://youtu.be/NQOAQP0mow0?si=doHKGqMC7t6zyGr6
-- Running LLMs Locally with Ollama: https://youtu.be/zG3hNL08Dro?si=vsic2IdLoKq_zDvK
+- Open Source Models (Llama 3 & Gemma): https://youtu.be/1T06w57Lg5Q
+- Fine-Tuning with LoRA / QLoRA: https://youtu.be/eC6Hd1hFvos
+- Running LLMs Locally with Ollama: https://youtu.be/Wjrdr0NU4Sk
 
 PHASE 6 (Production Gen AI Projects & Capstone):
-- Enterprise AI RAG Assistant: https://youtu.be/4qyBjxPlEZo?si=8evuSBCla-G4m4bm
-- Production API Rate Limiting & Safety: https://youtu.be/2XF-HgauItk?si=TGrzDaN00sa2qe9S
-- Evaluating & Monitoring LLMs: https://youtu.be/exmSJpJvIPs
+- Enterprise AI RAG Assistant: https://youtu.be/2TJxpyO3ei4
+- Production API Rate Limiting & Safety: https://youtu.be/0lJKucu6hjE
+- Evaluating & Monitoring LLMs: https://youtu.be/x364w4dF714
 `,
     hi: `
 PHASE 1 (Foundations of AI & LLMs):
-- Python for AI & Data Science: https://youtu.be/sscX432bMZo
-- Math & Statistics for ML: https://youtu.be/_TjtAyMkiTI
-- Neural Networks & Deep Learning: https://youtu.be/vwncYfhxbR0
-- Transformers & Self-Attention: https://youtu.be/yodh-oEFnb4
+- Python for AI & Data Science: https://youtu.be/m67-bOpOoPU
+- Math & Statistics for ML: https://youtu.be/KNAWp2S3w94
+- Neural Networks & Deep Learning: https://youtu.be/aircAruvnKk
+- Transformers & Self-Attention: https://youtu.be/d4yCWBGFCEs
 
 PHASE 2 (Prompt Engineering & Model APIs):
-- Prompt Engineering Strategies: https://youtu.be/CUDT5E6jz84
-- OpenAI & Gemini API Integration: https://youtu.be/d4yCWBGFCEs
-- Function Calling & Structured JSON Output: https://youtu.be/7fjOw8ApZ1I
+- Prompt Engineering Strategies: https://youtu.be/_ZvnD73u40o
+- OpenAI & Gemini API Integration: https://youtu.be/4tG_v66mQ3s
+- Function Calling & Structured JSON Output: https://youtu.be/0p_r64tJcQ0
 
 PHASE 3 (Embeddings, Vector Databases & RAG):
-- Vector Embeddings & Similarity: https://youtu.be/8k-kK3tsJFY
-- Vector DBs (ChromaDB, Pinecone): https://youtu.be/hlGoQC332VM
-- Building RAG (Retrieval-Augmented Generation): https://youtu.be/Y46wlauVH_o
+- Vector Embeddings & Similarity: https://youtu.be/yjYzWe9754U
+- Vector DBs (ChromaDB, Pinecone): https://youtu.be/klTvEwg3oJ4
+- Building RAG (Retrieval-Augmented Generation): https://youtu.be/tcqEUSFnJTE
 
 PHASE 4 (Orchestration Frameworks & AI Agents):
-- LangChain Framework: https://youtu.be/lFeYU31TnQ8
-- LlamaIndex for Custom Data: https://youtu.be/YuB3OuF3MUE
-- Autonomous AI Agents & Tool Use: https://youtu.be/exmSJpJvIPs
+- LangChain Framework: https://youtu.be/AywZ3TIZh8g
+- LlamaIndex for Custom Data: https://youtu.be/F8NKVhkZZWI
+- Autonomous AI Agents & Tool Use: https://youtu.be/b3V--6O750U
 
 PHASE 5 (Fine-Tuning & Local LLM Deployment):
-- Open Source LLMs (Llama 3, Mistral): https://youtu.be/XuSQU5Grv1g
-- Fine-Tuning (PEFT, LoRA): https://youtu.be/Uf6PXnagtsg
-- Local Execution (Ollama & Quantization): https://youtu.be/e01GGTKmtpc
+- Open Source LLMs (Llama 3, Mistral): https://youtu.be/1T06w57Lg5Q
+- Fine-Tuning (PEFT, LoRA): https://youtu.be/eC6Hd1hFvos
+- Local Execution (Ollama & Quantization): https://youtu.be/Wjrdr0NU4Sk
 
 PHASE 6 (Production Gen AI Projects & Capstone):
-- AI Knowledge Base Assistant: https://youtu.be/NQOAQP0mow0
-- Deploying Gen AI Microservices: https://youtu.be/zG3hNL08Dro
-- LLM Evaluation & Guardrails: https://youtu.be/4qyBjxPlEZo
+- AI Knowledge Base Assistant: https://youtu.be/2TJxpyO3ei4
+- Deploying Gen AI Microservices: https://youtu.be/0lJKucu6hjE
+- LLM Evaluation & Guardrails: https://youtu.be/x364w4dF714
 `
   }
 };
@@ -684,12 +684,20 @@ Student profile:
 `;
 }
 
-function enforceCuratedUrls(roadmapJson, data) {
-  if (!roadmapJson || !Array.isArray(roadmapJson.modules)) return roadmapJson;
+function enforceCuratedUrls(roadmapJson, data = {}) {
+  if (!roadmapJson) return roadmapJson;
+  const modulesList = Array.isArray(roadmapJson.modules)
+    ? roadmapJson.modules
+    : (Array.isArray(roadmapJson.phases) ? roadmapJson.phases : null);
 
-  const langKey = (data.language || '').toLowerCase().includes('hi') ? 'hi' : 'en';
-  const categoryKey = resolveCategoryKey(data.topic);
-  const resourceText = CURATED_RESOURCES[categoryKey][langKey] || CURATED_RESOURCES[categoryKey]['en'];
+  if (!modulesList) return roadmapJson;
+
+  const topicName = data?.topic || data?.skill || roadmapJson?.skill || roadmapJson?.title || '';
+  const language = data?.language || roadmapJson?.language || 'English';
+  const langKey = (language || '').toLowerCase().includes('hi') ? 'hi' : 'en';
+  const categoryKey = resolveCategoryKey(topicName);
+  const resourceCategory = CURATED_RESOURCES[categoryKey] || CURATED_RESOURCES.fullstack;
+  const resourceText = resourceCategory[langKey] || resourceCategory['en'];
 
   const compactModules = parseResourceText(resourceText);
   const urlMap = new Map();
@@ -705,7 +713,7 @@ function enforceCuratedUrls(roadmapJson, data) {
   if (categoryVideos.length === 0) return roadmapJson;
 
   let globalTopicIndex = 0;
-  roadmapJson.modules.forEach(mod => {
+  modulesList.forEach(mod => {
     if (Array.isArray(mod.topics)) {
       mod.topics.forEach(top => {
         const titleKey = (top.title || '').toLowerCase().trim();
@@ -1248,4 +1256,4 @@ Respond ONLY with valid JSON in this format:
   return generateFallbackQuiz(topicTitle);
 }
 
-module.exports = { generateRoadmapOnBackend, generateTopicQuizOnBackend };
+module.exports = { generateRoadmapOnBackend, generateTopicQuizOnBackend, enforceCuratedUrls };
