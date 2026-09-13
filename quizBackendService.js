@@ -1,50 +1,59 @@
 const { supabase } = require('./supabase');
-const { generateTopicQuizOnBackend } = require('./services/aiService');
+const { getTopicQuiz } = require('./quizData');
 
 /**
- * DB-First Quiz Service
- * Looks up existing quiz in Supabase by topicId or topicTitle.
- * If found, returns the stored questions directly without calling external AI APIs.
- * If not found, calls AI service, persists the generated quiz into Supabase DB, and returns it.
+ * DB-First & Deterministic Quiz Service (Zero AI API Calls)
+ * 1. Checks Supabase `quizzes` table by topic_id
+ * 2. Checks Supabase `quizzes` table by topic_title
+ * 3. Falls back to deterministic pre-baked 3-question MCQ quiz from quizData
+ * 4. Persists the pre-baked quiz to DB for subsequent hits
  */
 async function getOrCreateTopicQuiz(topicId, topicTitle, topicDescription) {
   const normalizedTitle = (topicTitle || 'Topic Concept').trim();
   
   try {
-    // ── Step 1: Query DB for existing quiz ───────────────────────────────────
-    let query = supabase.from('quizzes').select('id, topic_id, topic_title, questions');
-
+    // ── Step 1: Query DB by topic_id ─────────────────────────────────────────
     if (topicId && typeof topicId === 'string' && topicId.trim().length > 0) {
-      query = query.eq('topic_id', topicId);
-    } else {
-      query = query.eq('topic_title', normalizedTitle);
+      const { data: idRecords, error: idError } = await supabase
+        .from('quizzes')
+        .select('id, topic_id, topic_title, questions')
+        .eq('topic_id', topicId)
+        .limit(1);
+
+      if (idRecords && idRecords.length > 0 && Array.isArray(idRecords[0].questions) && idRecords[0].questions.length > 0) {
+        console.log(`[quizBackendService] ⚡ Quiz cache HIT (by topic_id) for: "${normalizedTitle}" (ID: ${topicId})`);
+        return {
+          questions: idRecords[0].questions,
+          cached: true,
+          quizId: idRecords[0].id,
+        };
+      }
     }
 
-    const { data: existingRecords, error: selectError } = await query.limit(1);
+    // ── Step 2: Query DB by topic_title ──────────────────────────────────────
+    const { data: titleRecords, error: titleError } = await supabase
+      .from('quizzes')
+      .select('id, topic_id, topic_title, questions')
+      .eq('topic_title', normalizedTitle)
+      .limit(1);
 
-    if (selectError) {
-      console.warn('[quizBackendService] Warning: Error checking DB for cached quiz:', selectError.message);
-    }
-
-    const cachedQuiz = existingRecords?.[0];
-    if (cachedQuiz && Array.isArray(cachedQuiz.questions) && cachedQuiz.questions.length > 0) {
-      console.log(`[quizBackendService] Quiz cache HIT in DB for topic: "${normalizedTitle}" (topicId: ${topicId || 'N/A'})`);
+    if (titleRecords && titleRecords.length > 0 && Array.isArray(titleRecords[0].questions) && titleRecords[0].questions.length > 0) {
+      console.log(`[quizBackendService] ⚡ Quiz cache HIT (by topic_title) for: "${normalizedTitle}"`);
       return {
-        questions: cachedQuiz.questions,
+        questions: titleRecords[0].questions,
         cached: true,
-        quizId: cachedQuiz.id,
+        quizId: titleRecords[0].id,
       };
     }
 
-    // ── Step 2: Cache Miss - Generate quiz via AI ─────────────────────────────
-    console.log(`[quizBackendService] Quiz cache MISS for topic: "${normalizedTitle}". Generating via AI...`);
-    const generatedQuiz = await generateTopicQuizOnBackend(normalizedTitle, topicDescription);
+    // ── Step 3: Use deterministic pre-baked quiz (0 AI calls) ─────────────────
+    console.log(`[quizBackendService] ⚡ Serving pre-baked deterministic quiz for: "${normalizedTitle}" (0 AI calls)`);
+    const prebakedQuiz = getTopicQuiz(normalizedTitle);
 
-    if (generatedQuiz && Array.isArray(generatedQuiz.questions) && generatedQuiz.questions.length > 0) {
-      // ── Step 3: Persist generated quiz in DB ────────────────────────────────
+    if (prebakedQuiz && Array.isArray(prebakedQuiz.questions) && prebakedQuiz.questions.length > 0) {
       const quizPayload = {
         topic_title: normalizedTitle,
-        questions: generatedQuiz.questions,
+        questions: prebakedQuiz.questions,
         updated_at: new Date().toISOString(),
       };
 
@@ -52,25 +61,31 @@ async function getOrCreateTopicQuiz(topicId, topicTitle, topicDescription) {
         quizPayload.topic_id = topicId;
       }
 
-      const { data: insertedData, error: insertError } = await supabase
-        .from('quizzes')
-        .upsert(quizPayload, { onConflict: topicId ? 'topic_id' : undefined })
-        .select()
-        .single();
+      try {
+        const { data: insertedData } = await supabase
+          .from('quizzes')
+          .upsert(quizPayload, { onConflict: topicId ? 'topic_id' : undefined })
+          .select()
+          .single();
 
-      if (insertError) {
-        console.error('[quizBackendService] Error persisting generated quiz to DB:', insertError.message);
-      } else {
-        console.log(`[quizBackendService] Successfully stored generated quiz in DB for topic: "${normalizedTitle}" (ID: ${insertedData?.id || 'saved'})`);
+        return {
+          questions: prebakedQuiz.questions,
+          cached: true,
+          quizId: insertedData?.id || null,
+        };
+      } catch (insertErr) {
+        console.warn('[quizBackendService] Failed to cache pre-baked quiz to DB:', insertErr.message);
       }
+
+      return prebakedQuiz;
     }
 
-    return generatedQuiz;
+    return getTopicQuiz(normalizedTitle);
   } catch (error) {
     console.error('[quizBackendService] Error in getOrCreateTopicQuiz:', error.message);
-    // Fallback to generating or static fallback if error occurs
-    return await generateTopicQuizOnBackend(normalizedTitle, topicDescription);
+    return getTopicQuiz(normalizedTitle);
   }
 }
 
 module.exports = { getOrCreateTopicQuiz };
+

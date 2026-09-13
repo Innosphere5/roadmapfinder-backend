@@ -115,8 +115,8 @@ const MINIMUM_MODULES = {
   frontend: 5,
   backend: 6,
   systemdesign: 6,
-  dsa: 6,
-  genai: 6,
+  dsa: 2,
+  genai: 5,
   generic: 4,
 };
 
@@ -358,172 +358,81 @@ PHASE 6 (Real-World System Design Case Studies):
 - Design WhatsApp / Messenger Architecture: https://youtu.be/4qyBjxPlEZo?si=8evuSBCla-G4m4bm
 `,
     hi: `
-PHASE 1 (System Design Fundamentals):
-- System Design Overview: https://youtu.be/m8Icp_Cid5o
-- Latency vs Throughput: https://youtu.be/vwncYfhxbR0
-- Scalability & Availability: https://youtu.be/lFeYU31TnQ8
-- CAP Theorem: https://youtu.be/YuB3OuF3MUE
+PHASE 1 (System Design for Beginners):
+- System Design for Beginners: https://youtu.be/lFeYU31TnQ8?si=r4bZNW52Iv7G5Kc4
 
-PHASE 2 (Networking & Traffic Management):
-- DNS & CDN: https://youtu.be/8telu1SoCKM
-- Load Balancers: https://youtu.be/KOutPbKc9UM
-- API Gateways & Rate Limiting: https://youtu.be/7fjOw8ApZ1I
+PHASE 2 (System Design Crash Course - Part 2):
+- System Design Crash Course - Part 2: https://youtu.be/YuB3OuF3MUE?si=YU97ijHyYxedfFnU
 
-PHASE 3 (Database Architecture & Caching):
-- SQL vs NoSQL: https://youtu.be/hlGoQC332VM
-- Database Sharding & Indexing: https://youtu.be/c2M-rlkkT5o
-- Redis Caching Strategies: https://youtu.be/Y46wlauVH_o
+PHASE 3 (Event Sourcing):
+- System Design - Event Sourcing: https://youtu.be/JTmgi0vO5Ug?si=isa7iMqnO1cbRt_t
 
-PHASE 4 (Distributed Systems & Messaging):
-- REST vs gRPC vs WebSockets: https://youtu.be/5OdVJbNCSso
-- Message Queues & Kafka: https://youtu.be/exmSJpJvIPs
-- Event-Driven Architecture: https://youtu.be/XuSQU5Grv1g
+PHASE 4 (CQRS Pattern):
+- CQRS System Design Pattern: https://youtu.be/vNplj9LwQSw?si=bsRIvYMJrIRgkFL_
 
-PHASE 5 (Scalable Architecture Patterns):
-- Consistent Hashing: https://youtu.be/8k-kK3tsJFY
-- Microservices vs Monolith: https://youtu.be/sWbUDq4S6Y8
-- Fault Tolerance & Circuit Breakers: https://youtu.be/RqTEHSBrYFw
+PHASE 5 (Back of Envelope Calculation):
+- Back of Envelope Calculation - System Design Concept: https://youtu.be/DwqTon7ZS_s?si=BKM3KUBjnpf9sZdl
 
-PHASE 6 (Real-World System Design Case Studies):
-- Design URL Shortener (TinyURL): https://youtu.be/y2kg3MOk1sY
-- Design Video Streaming Platform (YouTube): https://youtu.be/NQOAQP0mow0
-- Design Real-Time Chat (WhatsApp): https://youtu.be/4qyBjxPlEZo
+PHASE 6 (Master Rate Limiting):
+- Master Rate Limiting - System Design: https://youtu.be/CVItTb_jdkE?si=jjMLataIg9YXFzs_
+
+PHASE 7 (Consistent Hashing):
+- Consistent Hashing - System Design: https://youtu.be/IC5Y1EE-aj4?si=A9CCzbhuH3fBI6Rq
+
+PHASE 8 (Video Streaming at Scale):
+- How Video Streaming Works on Scale - System Design: https://youtu.be/-JtjQ-OA7XE?si=Hz64xDTqYHS5qcZ9
+
+PHASE 9 (System Design of UPI Payments):
+- System Design of UPI Payments: https://youtu.be/fqySz1Me2pI?si=o1SUUCN6S2THBMXC
+
+PHASE 10 (Bloom Filters):
+- What are Bloom Filters? | System Design: https://youtu.be/vz0QUa4CS3o?si=lcxMQOL1QUMiFimA
+
+PHASE 11 (Multi-Conference Video Calls Architecture):
+- System Design Behind Multi-Conference Video Calls - WebRTC vs SFU vs MCU: https://youtu.be/Zaz6hYVm-WE?si=iMFPIjCejT3ZvRjE
+
+PHASE 12 (Gossip Protocol System Design):
+- Gossip Protocol System Design: https://youtu.be/TUc_hPtxyf8?si=yXiu54Cj-eViqNXz
+
+PHASE 13 (Master Queues):
+- Master Queues | System Design Interview: https://youtu.be/2tCfITBVKjA?si=eK0XKe5FcEKCEHtB
+
+PHASE 14 (System Design Patterns):
+- System Design Patterns you should Master Right Now: https://youtu.be/OdNpY3WQniQ?si=L_lY7RIA8WVp4lgl
 `
   },
   dsa: {
     en: `
-PHASE 1 (Algorithmic Foundations & Complexity):
-- Big O Notation & Time Complexity: https://youtu.be/XpYC980Ft1U
-- Recursion & Call Stack: https://youtu.be/hpsdorIGDv4
-- Bit Manipulation Basics: https://youtu.be/5rtVTYAk0V8
+PHASE 1 (Python Full Course For Beginners):
+- Python Full Course For Beginners | Job Ready Python Course: https://youtu.be/gPvYox9JIYI?si=ltey7Ov--9-dQFLg
 
-PHASE 2 (Linear Data Structures):
-- Arrays, Strings & Memory: https://youtu.be/37E9ckMDdTk
-- Linked Lists Deep Dive: https://youtu.be/Nq7ok-OyEpg
-- Stacks & Monotonic Queues: https://youtu.be/c16zuhk30gU
-- Hash Maps & Collision Resolution: https://youtu.be/KEs5UyBJ39g
-
-PHASE 3 (Trees, Heaps & Graphs):
-- Binary Trees & BST Operations: https://youtu.be/_ANrF3FJm7I
-- Binary Heaps & Priority Queues: https://youtu.be/HqPJF2L5h9U
-- Graphs: BFS, DFS & Cycles: https://youtu.be/M3_pLsDdeuU
-
-PHASE 4 (Fundamental Algorithmic Techniques):
-- Sliding Window & Two Pointers: https://youtu.be/9kdHxplyl5w
-- Binary Search & Search Space Reduction: https://youtu.be/13ocmMg30cY
-- Sorting: QuickSort & MergeSort: https://youtu.be/HGk_ypEuSKE
-
-PHASE 5 (Advanced Algorithmic Patterns):
-- Dynamic Programming Patterns: https://youtu.be/FfXoiwnnMFw
-- Greedy Algorithms & Proofs: https://youtu.be/1mO0m4c8N_k
-- Backtracking & Combinatorial Search: https://youtu.be/Zq4UpTE0gVs
-- Dijkstra, Bellman-Ford & Topological Sort: https://youtu.be/V6H1qAeB-l4
-
-PHASE 6 (Interview Mastery & Coding Patterns):
-- Essential LeetCode Patterns: https://youtu.be/DJ4v4684hjY
-- Problem Solving Strategies: https://youtu.be/0K_eZGS5NsU
-- Optimizing Complexity: https://youtu.be/7Vj2_9F-v-U
+PHASE 2 (Data Structures and Algorithms in Python):
+- Data Structures and Algorithms using Python | Full Course: https://youtu.be/mj4kU-XDI3I?si=1pd5s3JGDZEalNyJ
 `,
     hi: `
-PHASE 1 (Algorithmic Foundations & Complexity):
-- Time & Space Complexity: https://youtu.be/XpYC980Ft1U
-- Big-O Notation & Recurrence: https://youtu.be/hpsdorIGDv4
-- Bit Manipulation: https://youtu.be/Pyqthl_W6dc
-- Recursion Fundamentals: https://youtu.be/hpsdorIGDv4
+PHASE 1 (Python Full Course For Beginners):
+- Python Full Course For Beginners | Job Ready Python Course: https://youtu.be/gPvYox9JIYI?si=ltey7Ov--9-dQFLg
 
-PHASE 2 (Linear Data Structures):
-- Arrays & Strings: https://youtu.be/8hly31xKLI0
-- Linked Lists (Singly & Doubly): https://youtu.be/70tx7KcMROc
-- Stacks & Queues: https://youtu.be/_6COl6V6m_g
-- Hash Tables & Hashing: https://youtu.be/7m3v5bV3mD0
-
-PHASE 3 (Trees, Heaps & Graphs):
-- Binary Trees & BSTs: https://youtu.be/5NiXlPrLslg
-- Heaps & Priority Queues: https://youtu.be/NKJnHewiG4M
-- Graph Traversal (BFS & DFS): https://youtu.be/EaK69sCt0nk
-- Tries & Prefix Trees: https://youtu.be/Y6dOuGj6Zg8
-
-PHASE 4 (Fundamental Algorithmic Techniques):
-- Two Pointers & Sliding Window: https://youtu.be/9kdHxplyl5w
-- Binary Search & Variations: https://youtu.be/YZEh2yvYcns
-- Sorting Algorithms (MergeSort, QuickSort): https://youtu.be/HGk_ypEuSKE
-
-PHASE 5 (Advanced Algorithmic Patterns):
-- Dynamic Programming (1D & 2D): https://youtu.be/FfXoiwnnMFw
-- Greedy Algorithms: https://youtu.be/1mO0m4c8N_k
-- Backtracking (N-Queens, Subsets): https://youtu.be/Zq4UpTE0gVs
-- Dijkstra & Graph Shortest Path: https://youtu.be/V6H1qAeB-l4
-
-PHASE 6 (Interview Mastery & Coding Patterns):
-- Top 15 LeetCode Patterns: https://youtu.be/DJ4v4684hjY
-- Mock Interview Problem Solving: https://youtu.be/0K_eZGS5NsU
-- Space & Time Optimization: https://youtu.be/7Vj2_9F-v-U
+PHASE 2 (Data Structures and Algorithms in Python):
+- Data Structures and Algorithms using Python | Full Course: https://youtu.be/mj4kU-XDI3I?si=1pd5s3JGDZEalNyJ
 `
   },
   genai: {
-    en: `
-PHASE 1 (Foundations of AI & LLMs):
-- Python for Artificial Intelligence: https://youtu.be/m67-bOpOoPU
-- Math for Machine Learning: https://youtu.be/KNAWp2S3w94
-- Neural Networks & Backpropagation: https://youtu.be/aircAruvnKk
-- Transformer Architecture Explained: https://youtu.be/d4yCWBGFCEs
-
-PHASE 2 (Prompt Engineering & Model APIs):
-- Prompt Engineering Course: https://youtu.be/_ZvnD73u40o
-- Integrating OpenAI / Gemini / Groq APIs: https://youtu.be/4tG_v66mQ3s
-- Structured JSON & Tool Calling: https://youtu.be/0p_r64tJcQ0
-
-PHASE 3 (Embeddings, Vector Databases & RAG):
-- Text Embeddings & Vector Search: https://youtu.be/yjYzWe9754U
-- Vector Databases (Pinecone & Chroma): https://youtu.be/klTvEwg3oJ4
-- Complete RAG System Tutorial: https://youtu.be/tcqEUSFnJTE
-
-PHASE 4 (Orchestration Frameworks & AI Agents):
-- LangChain & LlamaIndex Crash Course: https://youtu.be/AywZ3TIZh8g
-- Building Autonomous AI Agents: https://youtu.be/F8NKVhkZZWI
-- Multi-Agent Orchestration: https://youtu.be/b3V--6O750U
-
-PHASE 5 (Fine-Tuning & Local LLM Deployment):
-- Open Source Models (Llama 3 & Gemma): https://youtu.be/1T06w57Lg5Q
-- Fine-Tuning with LoRA / QLoRA: https://youtu.be/eC6Hd1hFvos
-- Running LLMs Locally with Ollama: https://youtu.be/Wjrdr0NU4Sk
-
-PHASE 6 (Production Gen AI Projects & Capstone):
-- Enterprise AI RAG Assistant: https://youtu.be/2TJxpyO3ei4
-- Production API Rate Limiting & Safety: https://youtu.be/0lJKucu6hjE
-- Evaluating & Monitoring LLMs: https://youtu.be/x364w4dF714
-`,
     hi: `
-PHASE 1 (Foundations of AI & LLMs):
-- Python for AI & Data Science: https://youtu.be/m67-bOpOoPU
-- Math & Statistics for ML: https://youtu.be/KNAWp2S3w94
-- Neural Networks & Deep Learning: https://youtu.be/aircAruvnKk
-- Transformers & Self-Attention: https://youtu.be/d4yCWBGFCEs
+PHASE 1 (Generative AI Full Course - Part 1):
+- Generative AI Full Course (Part 1) | Beginner to Advanced | LangChain, LLMs & Prompt Engineering: https://youtu.be/vwncYfhxbR0?si=nvc6LouTrYsnaO9Z
 
-PHASE 2 (Prompt Engineering & Model APIs):
-- Prompt Engineering Strategies: https://youtu.be/_ZvnD73u40o
-- OpenAI & Gemini API Integration: https://youtu.be/4tG_v66mQ3s
-- Function Calling & Structured JSON Output: https://youtu.be/0p_r64tJcQ0
+PHASE 2 (Generative AI Full Course - Part 2):
+- Generative AI Full Course (Part 2) | Document Loaders, Text Splitters, Vector Stores & Retrievers: https://youtu.be/yodh-oEFnb4?si=t9ZpRAcmNsAwcNwd
 
-PHASE 3 (Embeddings, Vector Databases & RAG):
-- Vector Embeddings & Similarity: https://youtu.be/yjYzWe9754U
-- Vector DBs (ChromaDB, Pinecone): https://youtu.be/klTvEwg3oJ4
-- Building RAG (Retrieval-Augmented Generation): https://youtu.be/tcqEUSFnJTE
+PHASE 3 (Generative AI Full Course - Part 3):
+- Generative AI Full Course (Part 3) | Tools, AI Agents, Tool Calling, APIs & LangChain: https://youtu.be/CUDT5E6jz84?si=o_FWfTvrbSPzTvMj
 
-PHASE 4 (Orchestration Frameworks & AI Agents):
-- LangChain Framework: https://youtu.be/AywZ3TIZh8g
-- LlamaIndex for Custom Data: https://youtu.be/F8NKVhkZZWI
-- Autonomous AI Agents & Tool Use: https://youtu.be/b3V--6O750U
+PHASE 4 (Project - Multi-Agent AI Research System):
+- Build a Multi-Agent AI Research System with LangChain (Full Project): https://youtu.be/P22qI2RnNjA?si=KJzUnuDbc-mAjeCb
 
-PHASE 5 (Fine-Tuning & Local LLM Deployment):
-- Open Source LLMs (Llama 3, Mistral): https://youtu.be/1T06w57Lg5Q
-- Fine-Tuning (PEFT, LoRA): https://youtu.be/eC6Hd1hFvos
-- Local Execution (Ollama & Quantization): https://youtu.be/Wjrdr0NU4Sk
-
-PHASE 6 (Production Gen AI Projects & Capstone):
-- AI Knowledge Base Assistant: https://youtu.be/2TJxpyO3ei4
-- Deploying Gen AI Microservices: https://youtu.be/0lJKucu6hjE
-- LLM Evaluation & Guardrails: https://youtu.be/x364w4dF714
+PHASE 5 (Project - AI Video Assistant With RAG):
+- AI Video Assistant With RAG | Full Project in Python: https://youtu.be/xlYJhtL0qbQ?si=yQqF-1hoSK3Erux5
 `
   }
 };
@@ -605,7 +514,10 @@ function buildPrompt(data) {
   const langKey = (language || '').toLowerCase().includes('hi') ? 'hi' : 'en';
 
   const categoryKey = resolveCategoryKey(topic);
-  const resourceText = CURATED_RESOURCES[categoryKey][langKey] || CURATED_RESOURCES[categoryKey]['en'];
+  const resourceCategory = CURATED_RESOURCES[categoryKey] || CURATED_RESOURCES.fullstack;
+  const resourceText = categoryKey === 'genai'
+    ? resourceCategory.hi
+    : (resourceCategory[langKey] || resourceCategory['en']);
 
   const compactModules = parseResourceText(resourceText);
   const skeletonText = compactModules
@@ -697,7 +609,9 @@ function enforceCuratedUrls(roadmapJson, data = {}) {
   const langKey = (language || '').toLowerCase().includes('hi') ? 'hi' : 'en';
   const categoryKey = resolveCategoryKey(topicName);
   const resourceCategory = CURATED_RESOURCES[categoryKey] || CURATED_RESOURCES.fullstack;
-  const resourceText = resourceCategory[langKey] || resourceCategory['en'];
+  const resourceText = categoryKey === 'genai'
+    ? resourceCategory.hi
+    : (resourceCategory[langKey] || resourceCategory['en']);
 
   const compactModules = parseResourceText(resourceText);
   const urlMap = new Map();

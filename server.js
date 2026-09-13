@@ -4,7 +4,6 @@ const cors = require('cors');
 const { saveRoadmap, getOrCreateRoadmapJson } = require('./roadmapService');
 const { supabase } = require('./supabase');
 const { markTopicComplete, ensureUserStats, markAssignmentComplete } = require('./progressService');
-const { generateRoadmapOnBackend } = require('./services/aiService');
 const { getOrCreateTopicQuiz } = require('./quizBackendService');
 
 const app = express();
@@ -356,22 +355,70 @@ app.post("/api/notifications/read", async (req, res) => {
     }
 });
 
-// ─── Mentor Usage Tracking ────────────────────────────────────────────────────
-app.post("/api/mentor/usage", async (req, res) => {
-    const { userId } = req.body;
-    
-    if (!userId) {
-        return res.status(400).json({ error: "Missing required fields (userId)" });
-    }
+// ─── Mentor Usage Tracking & 24-Hour Rate Limiting ───────────────────────────
+const MENTOR_LIMIT_PER_DAY = 3;
+const MENTOR_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
 
-    // CRITICAL: Validate userId format
-    if (typeof userId !== 'string' || userId.trim().length === 0) {
+app.get("/api/mentor/usage/:userId", async (req, res) => {
+    const { userId } = req.params;
+    if (!userId || typeof userId !== 'string') {
         return res.status(400).json({ error: "Invalid userId" });
     }
 
     try {
-        console.log(`[POST /api/mentor/usage] Tracking usage for userId: ${userId}`);
+        await ensureUserStats(userId);
+        const { data, error } = await supabase
+            .from('user_stats')
+            .select('mentor_uses_today, last_mentor_use_date')
+            .eq('user_id', userId)
+            .single();
 
+        if (error) {
+            if (error.code === '42703' || error.message?.includes('does not exist')) {
+                return res.json({ allowed: true, remaining: MENTOR_LIMIT_PER_DAY, totalAllowed: MENTOR_LIMIT_PER_DAY });
+            }
+            throw error;
+        }
+
+        let uses = data?.mentor_uses_today || 0;
+        const lastDate = data?.last_mentor_use_date;
+        const now = Date.now();
+        let resetInMs = 0;
+
+        if (lastDate) {
+            const lastMs = new Date(lastDate).getTime();
+            if (!isNaN(lastMs)) {
+                if (now - lastMs >= MENTOR_WINDOW_MS) {
+                    uses = 0;
+                } else {
+                    resetInMs = Math.max(0, lastMs + MENTOR_WINDOW_MS - now);
+                }
+            }
+        }
+
+        const remaining = Math.max(0, MENTOR_LIMIT_PER_DAY - uses);
+        res.json({
+            allowed: remaining > 0,
+            remaining,
+            totalAllowed: MENTOR_LIMIT_PER_DAY,
+            usesToday: uses,
+            resetInMs,
+        });
+    } catch (error) {
+        console.error('[GET /api/mentor/usage] error:', error);
+        res.status(500).json({ error: error.message });
+    }
+});
+
+app.post("/api/mentor/usage", async (req, res) => {
+    const { userId } = req.body;
+    
+    if (!userId || typeof userId !== 'string' || userId.trim().length === 0) {
+        return res.status(400).json({ error: "Invalid or missing userId" });
+    }
+
+    try {
+        console.log(`[POST /api/mentor/usage] Tracking usage for userId: ${userId}`);
         await ensureUserStats(userId);
 
         const { data, error } = await supabase
@@ -381,49 +428,64 @@ app.post("/api/mentor/usage", async (req, res) => {
             .single();
 
         if (error) {
-            // Postgres 42703: undefined_column
             if (error.code === '42703' || error.message?.includes('does not exist')) {
                 console.warn(
                     `[POST /api/mentor/usage] Column mentor_uses_today does not exist on user_stats. ` +
                     `Please execute backend/supabase_migration_4.sql in Supabase SQL Editor. Allowing access.`
                 );
-                return res.json({ allowed: true, remaining: 3, unmigrated: true });
+                return res.json({ allowed: true, remaining: MENTOR_LIMIT_PER_DAY, unmigrated: true });
             }
             throw error;
         }
 
-        // Use local YYYY-MM-DD for checking daily limit reset
-        const todayStr = new Date().toISOString().split('T')[0];
+        const now = Date.now();
+        const nowIso = new Date().toISOString();
         let uses = data?.mentor_uses_today || 0;
         let lastDate = data?.last_mentor_use_date;
 
-        if (lastDate !== todayStr) {
+        // Automatically reset if 24 hours have elapsed
+        if (lastDate) {
+            const lastMs = new Date(lastDate).getTime();
+            if (!isNaN(lastMs) && now - lastMs >= MENTOR_WINDOW_MS) {
+                uses = 0;
+            }
+        } else {
             uses = 0;
-            lastDate = todayStr;
         }
 
-        if (uses >= 3) {
+        if (uses >= MENTOR_LIMIT_PER_DAY) {
+            const lastMs = lastDate ? new Date(lastDate).getTime() : now;
+            const resetInMs = Math.max(0, lastMs + MENTOR_WINDOW_MS - now);
             console.log(`[POST /api/mentor/usage] Daily limit reached for userId: ${userId}`);
-            return res.json({ allowed: false, remaining: 0 });
+            return res.json({ allowed: false, remaining: 0, resetInMs });
         }
 
         uses += 1;
 
         const { error: updateErr } = await supabase
             .from('user_stats')
-            .update({ mentor_uses_today: uses, last_mentor_use_date: todayStr })
+            .update({
+                mentor_uses_today: uses,
+                last_mentor_use_date: nowIso,
+            })
             .eq('user_id', userId);
 
         if (updateErr) {
             if (updateErr.code === '42703' || updateErr.message?.includes('does not exist')) {
                 console.warn(`[POST /api/mentor/usage] Cannot update mentor_uses_today (migration missing). Allowing request.`);
-                return res.json({ allowed: true, remaining: 3 - uses, unmigrated: true });
+                return res.json({ allowed: true, remaining: MENTOR_LIMIT_PER_DAY - uses, unmigrated: true });
             }
             throw updateErr;
         }
 
-        console.log(`[POST /api/mentor/usage] Remaining uses for userId: ${userId} = ${3 - uses}`);
-        res.json({ allowed: true, remaining: 3 - uses });
+        const resetInMs = MENTOR_WINDOW_MS;
+        console.log(`[POST /api/mentor/usage] Remaining uses for userId: ${userId} = ${MENTOR_LIMIT_PER_DAY - uses}`);
+        res.json({
+            allowed: true,
+            remaining: MENTOR_LIMIT_PER_DAY - uses,
+            totalAllowed: MENTOR_LIMIT_PER_DAY,
+            resetInMs,
+        });
     } catch (error) {
         console.error('[POST /api/mentor/usage] error:', error);
         res.status(500).json({ error: error.message });
